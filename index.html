@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS // Student Attendance System</title>
+    
+    <!-- Font: Share Tech Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+   <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+
+    <!-- CRT Overlay -->
+    <div class="scanlines"></div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">
+        <i class="fas fa-terminal" style="margin-right: 8px;"></i> 
+        <span id="toast-msg">Operation Successful</span>
+    </div>
+
+    <!-- Sidebar -->
+    <aside>
+        <div class="brand">
+            <h1>NEXUS<span>OS</span></h1>
+            <p>ATTENDANCE_MODULE_V1</p>
+        </div>
+
+        <nav class="nav-links">
+            <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-item active">
+                <i class="fas fa-chart-line"></i> DASHBOARD
+            </button>
+            <button onclick="switchView('roster')" id="nav-roster" class="nav-item">
+                <i class="fas fa-users"></i> CLASS ROSTER
+            </button>
+            <button onclick="switchView('attendance')" id="nav-attendance" class="nav-item">
+                <i class="fas fa-check-double"></i> ATTENDANCE
+            </button>
+            <button onclick="switchView('logs')" id="nav-logs" class="nav-item">
+                <i class="fas fa-database"></i> DATA LOGS
+            </button>
+        </nav>
+
+        <div class="system-status">
+            <p>SYSTEM STATUS: ONLINE</p>
+            <p id="system-clock">00:00:00</p>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main>
+        
+        <!-- Header -->
+        <header>
+            <h2 id="page-title">Dashboard_Overview</h2>
+            <div>
+                <button onclick="hardReset()" class="btn-link">Wipe Data</button>
+            </div>
+        </header>
+
+        <!-- VIEW: DASHBOARD -->
+        <div id="view-dashboard">
+            <!-- Stats Row -->
+            <div class="grid-3 mb-4">
+                <div class="panel">
+                    <div class="stat-label">Total Students</div>
+                    <div class="stat-value" id="stat-total-students">0</div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: 100%"></div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="stat-label">Attendance Today</div>
+                    <div class="stat-value" id="stat-present-today">0%</div>
+                    <div class="text-muted" style="font-size: 0.7rem; margin-top:5px;">Based on latest record</div>
+                </div>
+                <div class="panel">
+                    <div class="stat-label">System Records</div>
+                    <div class="stat-value" id="stat-total-records">0</div>
+                    <div class="text-muted" style="font-size: 0.7rem; margin-top:5px;">Days logged</div>
+                </div>
+            </div>
+
+            <!-- Welcome Message -->
+            <div class="panel" style="border-left: 4px solid var(--cyber-yellow);">
+                <h3 style="color: white; margin-bottom: 0.5rem; font-size: 1.2rem;">WELCOME ADMIN</h3>
+                <p class="text-muted" style="line-height: 1.5;">
+                    Use the sidebar navigation to manage student data. Remember, all data is stored locally on this terminal. 
+                    Adding a new student automatically updates the roster for future attendance cycles.
+                </p>
+            </div>
+        </div>
+
+        <!-- VIEW: CLASS ROSTER -->
+        <div id="view-roster" class="hidden">
+            <!-- Add Student Form -->
+            <div class="panel">
+                <h3 class="text-warning mb-2" style="border-bottom: 1px solid #333; padding-bottom: 0.5rem;">>> NEW_ENTRY</h3>
+                <form id="add-student-form" class="form-row items-end">
+                    <div class="form-group small">
+                        <label>ID / ROLL NO</label>
+                        <input type="text" id="new-id" class="cyber-input" placeholder="Ex: S-101" required>
+                    </div>
+                    <div class="form-group">
+                        <label>FULL NAME</label>
+                        <input type="text" id="new-name" class="cyber-input" placeholder="Ex: John Doe" required>
+                    </div>
+                    <button type="submit" class="cyber-btn" style="height: 46px;">
+                        <i class="fas fa-plus"></i> ADD
+                    </button>
+                </form>
+            </div>
+
+            <!-- Student List -->
+            <div class="panel">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-warning">>> DATABASE_ENTRIES</h3>
+                    <span class="text-muted" id="roster-count" style="font-size: 0.8rem;">0 RECORDS</span>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 100px;">ID</th>
+                                <th>NAME</th>
+                                <th class="text-right">ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-table-body">
+                            <!-- JS Generated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: ATTENDANCE -->
+        <div id="view-attendance" class="hidden">
+            <div class="panel" style="padding: 0;">
+                
+                <!-- Sticky inner header for controls -->
+                <div class="sticky-header flex justify-between items-center">
+                    <div class="flex items-center gap-2" style="flex-wrap: wrap;">
+                        <div>
+                            <label>SELECT DATE</label>
+                            <input type="date" id="attendance-date" class="cyber-input" style="color-scheme: dark; padding: 0.4rem;">
+                        </div>
+                        <div style="padding-top: 1.2rem;">
+                            <span class="text-muted" id="attendance-status-indicator" style="font-size: 0.75rem;">Select a date to begin</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-1">
+                        <button onclick="markAll('Present')" class="cyber-btn small">ALL PRES</button>
+                        <button onclick="saveAttendance()" class="cyber-btn small save">
+                            <i class="fas fa-save"></i> SAVE
+                        </button>
+                    </div>
+                </div>
+
+                <div style="padding: 1.5rem;">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th class="text-center" style="width: 150px;">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-table-body">
+                                <!-- JS Generated -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="empty-roster-msg" class="hidden text-center text-muted" style="padding: 3rem;">
+                        <i class="fas fa-exclamation-triangle mb-2" style="font-size: 2rem;"></i><br>
+                        NO STUDENTS FOUND IN ROSTER.<br>PLEASE ADD STUDENTS FIRST.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: LOGS -->
+        <div id="view-logs" class="hidden">
+             <div class="panel">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-warning">>> HISTORY_LOGS</h3>
+                    <button onclick="exportToCSV()" class="cyber-btn small">
+                        <i class="fas fa-download"></i> EXPORT CSV
+                    </button>
+                </div>
+                
+                <div class="table-container">
+                    <table style="font-size: 0.9rem;">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Total</th>
+                                <th class="text-success">Present</th>
+                                <th class="text-danger">Absent</th>
+                                <th class="text-warning">Late</th>
+                                <th class="text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-table-body">
+                            <!-- JS Generated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+    <script src="./assets/script.js"></script>
+</body>
+</html>
